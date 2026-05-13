@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Form – Il Voto della Giuria</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --google-blue: #1a73e8;
+    --google-purple: #673ab7;
+    --form-bg: #f0ebf8;
+    --card-bg: #ffffff;
+    --text-primary: #202124;
+    --text-secondary: #5f6368;
+    --border: #dadce0;
+    --error: #d93025;
+    --success: #188038;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--form-bg);
+    font-family: 'Roboto', sans-serif;
+    min-height: 100vh;
+    padding: 20px 12px 60px;
+  }
+
+  .form-container {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* HEADER CARD */
+  .header-card {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    border-top: 10px solid var(--google-purple);
+  }
+
+  .header-content {
+    padding: 24px;
+  }
+
+  .header-content h1 {
+    font-family: 'Roboto', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 400;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+
+  .header-content .subtitle {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .required-note {
+    margin-top: 12px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  .required-note span { color: var(--error); }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    transition: box-shadow 0.2s;
+  }
+
+  .question-card:focus-within {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 0 0 2px var(--google-purple);
+  }
+
+  .question-label {
+    font-size: 1rem;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    line-height: 1.5;
+    display: flex;
+    gap: 4px;
+  }
+
+  .question-label .req { color: var(--error); }
+
+  .question-hint {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    margin-top: -8px;
+    font-style: italic;
+  }
+
+  /* RADIO OPTIONS */
+  .radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .radio-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .radio-option:hover { background: rgba(103,58,183,0.04); }
+
+  .radio-option input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--google-purple);
+    cursor: pointer;
+  }
+
+  .radio-option label {
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    flex: 1;
+  }
+
+  /* SCALE */
+  .scale-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    padding: 0 4px;
+  }
+
+  .scale-options {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .scale-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .scale-item label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  .scale-item input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--google-purple);
+    cursor: pointer;
+  }
+
+  /* TEXT AREA */
+  .text-input, .textarea-input {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 0;
+    font-family: 'Roboto', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    background: transparent;
+    outline: none;
+    resize: none;
+    transition: border-color 0.2s;
+  }
+
+  .text-input:focus, .textarea-input:focus {
+    border-bottom: 2px solid var(--google-purple);
+  }
+
+  .textarea-input { min-height: 80px; }
+
+  /* CHECKBOX */
+  .checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .checkbox-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .checkbox-option:hover { background: rgba(103,58,183,0.04); }
+
+  .checkbox-option input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--google-purple);
+    cursor: pointer;
+  }
+
+  .checkbox-option label {
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  /* SUBMIT */
+  .submit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .submit-btn {
+    background: var(--google-purple);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 24px;
+    font-family: 'Roboto', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s;
+    letter-spacing: 0.01em;
+  }
+
+  .submit-btn:hover {
+    background: #5c31a6;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.2);
+  }
+
+  .clear-btn {
+    background: none;
+    border: none;
+    color: var(--google-blue);
+    font-size: 0.875rem;
+    cursor: pointer;
+    font-family: 'Roboto', sans-serif;
+    padding: 8px 4px;
+  }
+
+  .clear-btn:hover { text-decoration: underline; }
+
+  /* CONFIRMATION */
+  .confirmation {
+    display: none;
+    background: white;
+    border-radius: 8px;
+    padding: 48px 24px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  }
+
+  .confirmation.show { display: block; }
+
+  .check-circle {
+    width: 64px;
+    height: 64px;
+    background: var(--success);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 1.8rem;
+    color: white;
+  }
+
+  .confirmation h2 {
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+  }
+
+  .confirmation p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .another-btn {
+    background: none;
+    border: 1px solid var(--google-blue);
+    color: var(--google-blue);
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-family: 'Roboto', sans-serif;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .another-btn:hover { background: rgba(26,115,232,0.06); }
+
+  .error-msg {
+    color: var(--error);
+    font-size: 0.8rem;
+    margin-top: 6px;
+    display: none;
+  }
+
+  .field-error .error-msg { display: block; }
+  .field-error { border-left: 3px solid var(--error); padding-left: 12px; }
+
+  /* SUMMARY TABLE (post-submit) */
+  .summary {
+    display: none;
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    margin-top: 12px;
+  }
+
+  .summary.show { display: block; }
+  .summary h3 { font-size: 1rem; margin-bottom: 16px; color: var(--text-primary); }
+
+  .summary-row {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.875rem;
+  }
+
+  .summary-row:last-child { border-bottom: none; }
+  .summary-label { color: var(--text-secondary); min-width: 140px; }
+  .summary-value { color: var(--text-primary); font-weight: 500; }
+
+  /* DOCENTE badge */
+  .docente-note {
+    background: #e8f0fe;
+    border: 1px solid #c5d8fc;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 0.8rem;
+    color: #174ea6;
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  .docente-note strong { display: block; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<div class="form-container" id="formContainer">
+
+  <!-- HEADER -->
+  <div class="header-card">
+    <div class="header-content">
+      <h1>⚖️ Il Voto della Giuria</h1>
+      <div class="subtitle">
+        Progetto <strong>"Il Processo"</strong> – Simulazione del processo penale<br>
+        TFA Sostegno · A.A. 2024/2025 · Rao Salvatore
+      </div>
+      <div class="required-note">* Domanda obbligatoria <span>*</span></div>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <form id="mainForm" novalidate>
+
+    <!-- Q1: Nome -->
+    <div class="question-card" id="q1">
+      <div class="question-label">Nome e ruolo nel processo <span class="req">*</span></div>
+      <div class="question-hint">Scrivi il tuo nome e il personaggio che hai interpretato (es. "Marco – Avvocato della difesa")</div>
+      <input type="text" class="text-input" id="nomeRuolo" placeholder="Il tuo nome e ruolo...">
+      <div class="error-msg">Questo campo è obbligatorio.</div>
+    </div>
+
+    <!-- Q2: Verdetto -->
+    <div class="question-card" id="q2">
+      <div class="question-label">Qual è il tuo verdetto? <span class="req">*</span></div>
+      <div class="question-hint">Ascolta tutti gli argomenti e decidi in coscienza.</div>
+      <div class="radio-group">
+        <div class="radio-option">
+          <input type="radio" name="verdetto" id="v1" value="Colpevole">
+          <label for="v1">✅ Colpevole – Le prove sono sufficienti</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="verdetto" id="v2" value="Non colpevole">
+          <label for="v2">❌ Non colpevole – Le prove non sono sufficienti</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="verdetto" id="v3" value="Non mi è chiaro">
+          <label for="v3">🤔 Non mi è del tutto chiaro – ho bisogno di più informazioni</label>
+        </div>
+      </div>
+      <div class="error-msg">Seleziona un'opzione.</div>
+    </div>
+
+    <!-- Q3: Motivazione -->
+    <div class="question-card" id="q3">
+      <div class="question-label">Motiva brevemente il tuo verdetto <span class="req">*</span></div>
+      <div class="question-hint">Scrivi almeno una frase. Cosa ti ha convinto di più?</div>
+      <textarea class="textarea-input" id="motivazione" placeholder="Perché hai scelto questo verdetto..."></textarea>
+      <div class="error-msg">Questo campo è obbligatorio.</div>
+    </div>
+
+    <!-- Q4: Quale prova -->
+    <div class="question-card" id="q4">
+      <div class="question-label">Quale elemento del processo ha influenzato di più la tua decisione?</div>
+      <div class="radio-group">
+        <div class="radio-option">
+          <input type="radio" name="prova" id="p1" value="Testimonianza">
+          <label for="p1">🙋 La testimonianza</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="prova" id="p2" value="Argomenti difesa">
+          <label for="p2">🛡️ Gli argomenti dell'avvocato della difesa</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="prova" id="p3" value="Argomenti accusa">
+          <label for="p3">⚡ Gli argomenti dell'avvocato dell'accusa</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="prova" id="p4" value="Le prove documentali">
+          <label for="p4">📋 Le prove documentali presentate</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="prova" id="p5" value="Tutto insieme">
+          <label for="p5">⚖️ Tutti gli elementi insieme</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q5: Come ti sei sentito -->
+    <div class="question-card" id="q5">
+      <div class="question-label">Com'è stata l'esperienza? (scala 1–5)</div>
+      <div class="scale-container">
+        <div class="scale-labels">
+          <span>😐 Per niente coinvolgente</span>
+          <span>🤩 Molto coinvolgente</span>
+        </div>
+        <div class="scale-options">
+          <div class="scale-item"><input type="radio" name="scala" id="s1" value="1"><label for="s1">1</label></div>
+          <div class="scale-item"><input type="radio" name="scala" id="s2" value="2"><label for="s2">2</label></div>
+          <div class="scale-item"><input type="radio" name="scala" id="s3" value="3"><label for="s3">3</label></div>
+          <div class="scale-item"><input type="radio" name="scala" id="s4" value="4"><label for="s4">4</label></div>
+          <div class="scale-item"><input type="radio" name="scala" id="s5" value="5"><label for="s5">5</label></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q6: Cosa hai imparato -->
+    <div class="question-card" id="q6">
+      <div class="question-label">Cos'hai imparato oggi che non sapevi prima?</div>
+      <textarea class="textarea-input" id="appreso" placeholder="Scrivi qualcosa..."></textarea>
+    </div>
+
+    <!-- Q7: Checkbox diritti -->
+    <div class="question-card" id="q7">
+      <div class="question-label">Quali diritti costituzionali hai visto in azione nel processo? (puoi scegliere più risposte)</div>
+      <div class="checkbox-group">
+        <div class="checkbox-option">
+          <input type="checkbox" id="c1" value="Art. 24 – Diritto alla difesa">
+          <label for="c1">Art. 24 – Diritto alla difesa</label>
+        </div>
+        <div class="checkbox-option">
+          <input type="checkbox" id="c2" value="Art. 27 – Presunzione di innocenza">
+          <label for="c2">Art. 27 – Presunzione di innocenza</label>
+        </div>
+        <div class="checkbox-option">
+          <input type="checkbox" id="c3" value="Art. 3 – Uguaglianza davanti alla legge">
+          <label for="c3">Art. 3 – Uguaglianza davanti alla legge</label>
+        </div>
+        <div class="checkbox-option">
+          <input type="checkbox" id="c4" value="Art. 111 – Giusto processo">
+          <label for="c4">Art. 111 – Il giusto processo</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTA DOCENTE -->
+    <div class="docente-note">
+      <strong>📌 Nota per il docente</strong>
+      Questo modulo simula il Google Form della Fase 4 del progetto "Il Processo". In classe, le risposte vengono raccolte in tempo reale e proiettate in forma aggregata anonima tramite Google Forms (gratuito, accessibile da qualsiasi browser). Anastasia utilizza una versione semplificata a 2 domande con pittogrammi CAA.
+    </div>
+
+    <!-- SUBMIT -->
+    <div class="question-card">
+      <div class="submit-row">
+        <button type="submit" class="submit-btn">Invia il verdetto</button>
+        <button type="button" class="clear-btn" onclick="clearForm()">Cancella le risposte</button>
+      </div>
+    </div>
+
+  </form>
+
+  <!-- CONFIRMATION -->
+  <div class="confirmation" id="confirmation">
+    <div class="check-circle">✓</div>
+    <h2>Verdetto registrato!</h2>
+    <p>La tua risposta è stata inviata alla giuria. Il giudice raccoglierà tutti i voti e leggerà la sentenza.<br><br>
+    Grazie per aver partecipato al processo!</p>
+    <button class="another-btn" onclick="showAnother()">Invia un'altra risposta</button>
+  </div>
+
+</div>
+
+<script>
+  document.getElementById('mainForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    let valid = true;
+
+    // Validate nome
+    const nome = document.getElementById('nomeRuolo').value.trim();
+    const q1 = document.getElementById('q1');
+    if (!nome) { q1.classList.add('field-error'); valid = false; }
+    else { q1.classList.remove('field-error'); }
+
+    // Validate verdetto
+    const verdetto = document.querySelector('input[name="verdetto"]:checked');
+    const q2 = document.getElementById('q2');
+    if (!verdetto) { q2.classList.add('field-error'); valid = false; }
+    else { q2.classList.remove('field-error'); }
+
+    // Validate motivazione
+    const mot = document.getElementById('motivazione').value.trim();
+    const q3 = document.getElementById('q3');
+    if (!mot) { q3.classList.add('field-error'); valid = false; }
+    else { q3.classList.remove('field-error'); }
+
+    if (!valid) {
+      document.querySelector('.field-error').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    document.getElementById('mainForm').style.display = 'none';
+    document.getElementById('confirmation').classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  function clearForm() {
+    if (confirm('Cancellare tutte le risposte?')) {
+      document.getElementById('mainForm').reset();
+      document.querySelectorAll('.field-error').forEach(el => el.classList.remove('field-error'));
+    }
+  }
+
+  function showAnother() {
+    document.getElementById('mainForm').reset();
+    document.getElementById('mainForm').style.display = 'block';
+    document.getElementById('confirmation').classList.remove('show');
+    document.querySelectorAll('.field-error').forEach(el => el.classList.remove('field-error'));
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strumenti HTML · Il Processo</title>
+    <style>
+        body {
+            font-family: system-ui, 'Segoe UI', 'Nunito', sans-serif;
+            background: #f5f7fb;
+            margin: 0;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 2rem 2rem 2rem 2rem;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.05);
+            max-width: 600px;
+            width: 100%;
+            border: 1px solid #e9eef3;
+        }
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 0.25rem;
+            color: #1e293b;
+        }
+        .sub {
+            color: #5b6e8c;
+            border-bottom: 2px solid #eef2f6;
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+        }
+        .link-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .link-item {
+            background: #f8fafc;
+            padding: 0.75rem 1rem;
+            border-radius: 18px;
+            transition: background 0.15s;
+            border: 1px solid #e2e8f0;
+        }
+        .link-item:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+        a {
+            text-decoration: none;
+            font-weight: 500;
+            color: #1e40af;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+        }
+        a:visited {
+            color: #6b21a5;
+        }
+        .emoji {
+            font-size: 1.3rem;
+        }
+        .filename {
+            font-family: 'SF Mono', 'Menlo', monospace;
+            font-size: 0.85rem;
+            color: #475569;
+            margin-left: auto;
+        }
+        footer {
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #8192b0;
+            text-align: center;
+            border-top: 1px solid #eef2f6;
+            padding-top: 1rem;
+        }
+        @media (max-width: 480px) {
+            .card { padding: 1.5rem; }
+            a { flex-wrap: wrap; }
+            .filename { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>📁 Strumenti · Il Processo</h1>
+    <div class="sub">Progetto TFA Sostegno · Rao Salvatore</div>
+
+    <div class="link-list">
+        <div class="link-item">
+            <a href="google_form_processo.html">
+                <span class="emoji">📝</span> Voto della Giuria
+                <span class="filename">google_form_processo.html</span>
+            </a>
+        </div>
+        <div class="link-item">
+            <a href="mappa_processo_procedimenti.html">
+                <span class="emoji">🗺️</span> Mappa concettuale
+                <span class="filename">mappa_processo_procedimenti.html</span>
+            </a>
+        </div>
+        <div class="link-item">
+            <a href="avatar_creator.html">
+                <span class="emoji">🎭</span> Avatar Creator
+                <span class="filename">avatar_creator.html</span>
+            </a>
+        </div>
+        <div class="link-item">
+            <a href="flashcard_processo.html">
+                <span class="emoji">🃏</span> Flashcard – Ruoli
+                <span class="filename">flashcard_processo.html</span>
+            </a>
+        </div>
+        <div class="link-item">
+            <a href="book_creator_anastasia.html">
+                <span class="emoji">🌸</span> Libro di Anastasia
+                <span class="filename">book_creator_anastasia.html</span>
+            </a>
+        </div>
+    </div>
+
+    <footer>
+        Tutti gli strumenti sono pagine HTML interattive.<br>
+        Clicca su un link per aprirlo.
+    </footer>
+</div>
+</body>
+</html>

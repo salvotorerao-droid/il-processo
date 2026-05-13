@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mappa Concettuale – Come funziona un Processo Penale</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f4ff;
+  --white: #ffffff;
+  --ink: #1e2235;
+  --muted: #64748b;
+  --border: #e2e8f0;
+
+  --c-processo:  #4f46e5;   /* centro */
+  --c-fase:      #0ea5e9;   /* fasi procedimento */
+  --c-ruolo:     #f59e0b;   /* ruoli */
+  --c-diritto:   #8b5cf6;   /* diritti */
+  --c-tech:      #10b981;   /* tecnologie */
+  --c-anastasia: #ec4899;   /* percorso Anastasia */
+  --c-concetto:  #ef4444;   /* concetti chiave */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  background: var(--bg);
+  font-family: 'Nunito', sans-serif;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  background: white;
+  border-bottom: 2px solid var(--border);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  z-index: 50;
+}
+
+.topbar h1 {
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.topbar h1 em { color: var(--c-processo); font-style: normal; }
+
+.controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.btn {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 13px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.btn:hover { background: white; border-color: var(--c-processo); color: var(--c-processo); }
+.btn.pink { border-color: var(--c-anastasia); color: var(--c-anastasia); background: #fff0f8; }
+.btn.pink:hover { background: #fce7f3; }
+.btn.green { border-color: var(--c-tech); color: var(--c-tech); background: #f0fdf8; }
+.btn.active-btn { background: var(--c-anastasia); color: white; border-color: var(--c-anastasia); }
+
+/* ── LEGENDA ── */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 18px;
+  background: white;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.leg { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+.leg-dot { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+
+/* ── SVG CANVAS ── */
+.svg-wrap {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  cursor: grab;
+}
+.svg-wrap:active { cursor: grabbing; }
+
+#mapSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ── NODES ── */
+.node-group { cursor: pointer; }
+
+.node-rect {
+  rx: 12; ry: 12;
+  transition: filter 0.2s;
+}
+
+.node-group:hover .node-rect { filter: drop-shadow(0 6px 16px rgba(0,0,0,0.18)); }
+.node-group.active .node-rect { filter: drop-shadow(0 0 0 3px rgba(79,70,229,0.5)) drop-shadow(0 6px 16px rgba(0,0,0,0.2)); }
+
+.node-text {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  fill: white;
+}
+
+.node-icon-text {
+  font-size: 22px;
+  pointer-events: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.edge-label {
+  font-family: 'Nunito', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--muted);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  background: white;
+}
+
+/* ── DETAIL PANEL ── */
+.detail {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 290px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.14);
+  border: 2px solid var(--border);
+  padding: 18px;
+  z-index: 200;
+  display: none;
+  animation: slideUp 0.2s ease;
+}
+.detail.show { display: block; }
+
+@keyframes slideUp {
+  from { transform: translateY(10px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.detail-close {
+  position: absolute; top: 10px; right: 12px;
+  background: none; border: none; font-size: 1rem;
+  cursor: pointer; color: var(--muted);
+}
+
+.detail-icon { font-size: 2rem; display: block; margin-bottom: 6px; }
+.detail-title { font-size: 0.95rem; font-weight: 900; color: var(--ink); margin-bottom: 6px; }
+.detail-body  { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+.detail-tech  {
+  margin-top: 10px;
+  background: #f0fdf8;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 0.76rem;
+  color: #065f46;
+  font-weight: 700;
+  display: none;
+}
+.detail-caa {
+  margin-top: 8px;
+  background: #fff0f8;
+  border: 1px solid #fbcfe8;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 0.76rem;
+  color: #9d174d;
+  font-weight: 700;
+  display: none;
+}
+.detail-tts {
+  margin-top: 10px;
+  display: none;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.75rem;
+  color: var(--c-tech);
+  font-weight: 700;
+}
+.wave { display: flex; gap: 2px; align-items: center; }
+.wave span {
+  display: block; width: 3px; border-radius: 2px;
+  background: var(--c-tech);
+  animation: wv 1s ease-in-out infinite;
+}
+.wave span:nth-child(1){height:6px;animation-delay:0s}
+.wave span:nth-child(2){height:12px;animation-delay:0.1s}
+.wave span:nth-child(3){height:8px;animation-delay:0.2s}
+.wave span:nth-child(4){height:14px;animation-delay:0.15s}
+.wave span:nth-child(5){height:6px;animation-delay:0.05s}
+@keyframes wv {0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1.3)}}
+
+body.ana .detail-caa { display: block; }
+body.ana .detail-tts { display: flex; }
+
+.zoom-info {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+  z-index: 100;
+}
+
+/* Hint bar */
+.hint { 
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: rgba(30,34,53,0.85); color: white;
+  border-radius: 20px; padding: 7px 18px;
+  font-size: 0.75rem; font-weight: 700;
+  pointer-events: none; z-index: 300;
+  opacity: 1; transition: opacity 1s;
+}
+.hint.fade { opacity: 0; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <h1>⚖️ Mappa Concettuale — <em>Come funziona un Processo Penale</em></h1>
+  <div class="controls">
+    <button class="btn pink" id="btnAna" onclick="toggleAna()">🌸 Modalità Anastasia</button>
+    <button class="btn green" id="btnTTS" onclick="readAll()">🔊 Leggi mappa</button>
+    <button class="btn" onclick="zoomIn()">＋</button>
+    <button class="btn" onclick="zoomOut()">－</button>
+    <button class="btn" onclick="resetZoom()">↺ Reset</button>
+  </div>
+</div>
+
+<!-- LEGENDA -->
+<div class="legend">
+  <div class="leg"><div class="leg-dot" style="background:var(--c-processo)"></div>Processo penale</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--c-fase)"></div>Fasi del procedimento</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--c-ruolo)"></div>Ruoli in aula</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--c-diritto)"></div>Diritti e norme</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--c-tech)"></div>Tecnologie usate</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--c-anastasia)"></div>Percorso Anastasia</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--c-concetto)"></div>Concetti chiave</div>
+</div>
+
+<!-- SVG MAP -->
+<div class="svg-wrap" id="svgWrap">
+<svg id="mapSvg" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+    <polygon points="0 0, 7 3.5, 0 7" fill="#94a3b8" opacity="0.7"/>
+  </marker>
+  <marker id="arr-blue" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+    <polygon points="0 0, 7 3.5, 0 7" fill="#0ea5e9" opacity="0.8"/>
+  </marker>
+  <marker id="arr-purple" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+    <polygon points="0 0, 7 3.5, 0 7" fill="#8b5cf6" opacity="0.8"/>
+  </marker>
+  <marker id="arr-green" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+    <polygon points="0 0, 7 3.5, 0 7" fill="#10b981" opacity="0.8"/>
+  </marker>
+  <marker id="arr-pink" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+    <polygon points="0 0, 7 3.5, 0 7" fill="#ec4899" opacity="0.8"/>
+  </marker>
+  <filter id="shadow">
+    <feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity="0.12"/>
+  </filter>
+</defs>
+<g id="mapG"></g>
+</svg>
+</div>
+
+<!-- DETAIL PANEL -->
+<div class="detail" id="detailPanel">
+  <button class="detail-close" onclick="closeDetail()">✕</button>
+  <span class="detail-icon" id="dIcon"></span>
+  <div class="detail-title" id="dTitle"></div>
+  <div class="detail-body"  id="dBody"></div>
+  <div class="detail-tech"  id="dTech"></div>
+  <div class="detail-caa"   id="dCaa"></div>
+  <div class="detail-tts">
+    <div class="wave"><span></span><span></span><span></span><span></span><span></span></div>
+    Sto leggendo...
+  </div>
+</div>
+
+<div class="zoom-info" id="zoomInfo">Zoom: 100%</div>
+<div class="hint" id="hint">Clicca un nodo per approfondire · Trascina per muoverti · Pinch per zoomare</div>
+
+<script>
+// ════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════
+const NODES = [
+  // ROOT
+  { id:'root',  x:560, y:60,  w:200, h:60, color:'#4f46e5', icon:'⚖️', label:'PROCESSO PENALE',      sub:'Come funziona', type:'processo' },
+
+  // ── FASI DEL PROCEDIMENTO (asse centrale verticale)
+  { id:'f1',    x:560, y:180, w:180, h:52, color:'#0284c7', icon:'📋', label:'1. Denuncia / Reato',  sub:'Si segnala un fatto', type:'fase' },
+  { id:'f2',    x:560, y:280, w:180, h:52, color:'#0369a1', icon:'🔍', label:'2. Indagini',           sub:'Il PM raccoglie prove', type:'fase' },
+  { id:'f3',    x:560, y:380, w:180, h:52, color:'#075985', icon:'📁', label:'3. Udienza preliminare',sub:'Il GUP decide', type:'fase' },
+  { id:'f4',    x:560, y:480, w:180, h:52, color:'#0c4a6e', icon:'🏛️', label:'4. Dibattimento',       sub:'Il processo vero e proprio', type:'fase' },
+  { id:'f5',    x:560, y:580, w:180, h:52, color:'#1e3a5f', icon:'⚖️', label:'5. Sentenza',           sub:'Colpevole o innocente?', type:'fase' },
+  { id:'f6',    x:560, y:680, w:180, h:52, color:'#1e2a4a', icon:'🔄', label:'6. Eventuale Appello',  sub:'Si può ricorrere', type:'fase' },
+
+  // ── RUOLI (destra)
+  { id:'r-giudice',  x:820, y:180, w:155, h:50, color:'#d97706', icon:'👨‍⚖️', label:'Giudice',          sub:'Dirige e decide', type:'ruolo' },
+  { id:'r-pm',       x:820, y:270, w:155, h:50, color:'#b45309', icon:'⚡',   label:'Pubblico Ministero',sub:'Sostiene l\'accusa', type:'ruolo' },
+  { id:'r-difesa',   x:820, y:360, w:155, h:50, color:'#92400e', icon:'🛡️',  label:'Avvocato Difesa',   sub:'Tutela l\'imputato', type:'ruolo' },
+  { id:'r-imputato', x:820, y:450, w:155, h:50, color:'#78350f', icon:'🧍',  label:'Imputato',          sub:'Ha diritto di difendersi', type:'ruolo' },
+  { id:'r-testimone',x:820, y:540, w:155, h:50, color:'#f59e0b', icon:'🙋',  label:'Testimone',         sub:'Racconta i fatti', type:'ruolo' },
+  { id:'r-giuria',   x:820, y:630, w:155, h:50, color:'#fbbf24', icon:'👥',  label:'Giuria',            sub:'Vota il verdetto', type:'ruolo' },
+
+  // ── DIRITTI (sinistra alta)
+  { id:'d-art24',  x:260, y:180, w:155, h:50, color:'#7c3aed', icon:'🛡️', label:'Art. 24 Cost.',   sub:'Diritto alla difesa', type:'diritto' },
+  { id:'d-art27',  x:260, y:270, w:155, h:50, color:'#6d28d9', icon:'⚖️', label:'Art. 27 Cost.',   sub:'Presunzione innocenza', type:'diritto' },
+  { id:'d-art3',   x:260, y:360, w:155, h:50, color:'#5b21b6', icon:'🤝', label:'Art. 3 Cost.',    sub:'Uguaglianza', type:'diritto' },
+  { id:'d-art111', x:260, y:450, w:155, h:50, color:'#4c1d95', icon:'📜', label:'Art. 111 Cost.',  sub:'Giusto processo', type:'diritto' },
+  { id:'d-l104',   x:260, y:540, w:155, h:50, color:'#3730a3', icon:'🏫', label:'L. 104/1992',     sub:'Inclusione scolastica', type:'diritto' },
+
+  // ── CONCETTI CHIAVE (colonna sinistra bassa)
+  { id:'c-accusa',    x:80,  y:180, w:140, h:50, color:'#dc2626', icon:'📣', label:'Accusa',          sub:'Cosa è contestato', type:'concetto' },
+  { id:'c-prove',     x:80,  y:270, w:140, h:50, color:'#b91c1c', icon:'🔬', label:'Prove',            sub:'Documenti · Testimonianze', type:'concetto' },
+  { id:'c-verdetto',  x:80,  y:360, w:140, h:50, color:'#991b1b', icon:'🗳️', label:'Verdetto',         sub:'Colpevole / Innocente', type:'concetto' },
+  { id:'c-pena',      x:80,  y:450, w:140, h:50, color:'#7f1d1d', icon:'⛓️', label:'Pena / Assoluzione',sub:'Conseguenza della sentenza', type:'concetto' },
+  { id:'c-appello',   x:80,  y:540, w:140, h:50, color:'#6b1e1e', icon:'📂', label:'Gradi di giudizio', sub:'1°→2°→Cassazione', type:'concetto' },
+
+  // ── TECNOLOGIE (basso)
+  { id:'t-avatar',    x:200, y:760, w:140, h:50, color:'#059669', icon:'🎭', label:'Avatar Creator',   sub:'Personaggio digitale', type:'tech' },
+  { id:'t-padlet',    x:370, y:760, w:140, h:50, color:'#047857', icon:'📌', label:'Padlet',            sub:'Il caso condiviso', type:'tech' },
+  { id:'t-flashcard', x:540, y:760, w:140, h:50, color:'#065f46', icon:'🃏', label:'Flashcard CAA',     sub:'Riconosco i ruoli', type:'tech' },
+  { id:'t-gform',     x:710, y:760, w:140, h:50, color:'#064e3b', icon:'📝', label:'Google Forms',      sub:'Voto della giuria', type:'tech' },
+  { id:'t-notebook',  x:880, y:760, w:145, h:50, color:'#022c22', icon:'🤖', label:'NotebookLM',        sub:'Il fumetto finale', type:'tech' },
+
+  // ── ANASTASIA
+  { id:'ana',  x:560, y:870, w:200, h:60, color:'#be185d', icon:'🌸', label:'ANASTASIA',        sub:'Testimone · PEI · Avatar', type:'anastasia' },
+];
+
+const EDGES = [
+  // root → fasi (sequenza)
+  { from:'root', to:'f1',  label:'inizia con', color:'#0ea5e9', marker:'arr-blue' },
+  { from:'f1',   to:'f2',  label:'poi',        color:'#0ea5e9', marker:'arr-blue' },
+  { from:'f2',   to:'f3',  label:'poi',        color:'#0ea5e9', marker:'arr-blue' },
+  { from:'f3',   to:'f4',  label:'si arriva a',color:'#0ea5e9', marker:'arr-blue' },
+  { from:'f4',   to:'f5',  label:'culmina in', color:'#0ea5e9', marker:'arr-blue' },
+  { from:'f5',   to:'f6',  label:'può portare a',color:'#0ea5e9', marker:'arr-blue' },
+
+  // diritti → fasi
+  { from:'d-art24',  to:'f4',  label:'garantisce', color:'#8b5cf6', marker:'arr-purple' },
+  { from:'d-art27',  to:'f4',  label:'regola',     color:'#8b5cf6', marker:'arr-purple' },
+  { from:'d-art3',   to:'root',label:'principio',  color:'#8b5cf6', marker:'arr-purple' },
+  { from:'d-art111', to:'f4',  label:'disciplina', color:'#8b5cf6', marker:'arr-purple' },
+  { from:'d-l104',   to:'ana', label:'tutela',     color:'#8b5cf6', marker:'arr-purple' },
+
+  // ruoli → fasi
+  { from:'r-giudice',   to:'f4', label:'presiede',  color:'#f59e0b', marker:'arr' },
+  { from:'r-pm',        to:'f2', label:'conduce',   color:'#f59e0b', marker:'arr' },
+  { from:'r-difesa',    to:'f4', label:'difende in',color:'#f59e0b', marker:'arr' },
+  { from:'r-imputato',  to:'f4', label:'è giudicato',color:'#f59e0b', marker:'arr' },
+  { from:'r-testimone', to:'f4', label:'parla in',  color:'#f59e0b', marker:'arr' },
+  { from:'r-giuria',    to:'f5', label:'decide',    color:'#f59e0b', marker:'arr' },
+
+  // concetti → fasi
+  { from:'c-accusa',   to:'f2', label:'nasce da', color:'#ef4444', marker:'arr' },
+  { from:'c-prove',    to:'f4', label:'presentate in', color:'#ef4444', marker:'arr' },
+  { from:'c-verdetto', to:'f5', label:'espresso in', color:'#ef4444', marker:'arr' },
+  { from:'c-pena',     to:'f5', label:'segue la',  color:'#ef4444', marker:'arr' },
+  { from:'c-appello',  to:'f6', label:'riguarda',  color:'#ef4444', marker:'arr' },
+
+  // tech → fasi
+  { from:'t-avatar',    to:'f1',  label:'preparo persona', color:'#10b981', marker:'arr-green' },
+  { from:'t-padlet',    to:'f1',  label:'presenta il caso',color:'#10b981', marker:'arr-green' },
+  { from:'t-flashcard', to:'f3',  label:'conosco i ruoli', color:'#10b981', marker:'arr-green' },
+  { from:'t-gform',     to:'f5',  label:'votazione',       color:'#10b981', marker:'arr-green' },
+  { from:'t-notebook',  to:'f6',  label:'fumetto finale',  color:'#10b981', marker:'arr-green' },
+
+  // anastasia
+  { from:'ana', to:'r-testimone', label:'interpreta', color:'#ec4899', marker:'arr-pink' },
+  { from:'ana', to:'t-flashcard', label:'usa',        color:'#ec4899', marker:'arr-pink' },
+  { from:'ana', to:'t-avatar',    label:'crea',       color:'#ec4899', marker:'arr-pink' },
+  { from:'ana', to:'t-notebook',  label:'nel fumetto',color:'#ec4899', marker:'arr-pink' },
+];
+
+// ════════════════════════════════════════════════
+// NODE DETAILS
+// ════════════════════════════════════════════════
+const DETAILS = {
+  root:     { icon:'⚖️', title:'Processo Penale', body:'Il processo penale è la procedura con cui lo Stato accerta se una persona ha commesso un reato e decide la pena. È regolato da norme precise per garantire i diritti di tutti. Ha fasi obbligatorie in sequenza.', tech:'', caa:'⚖️ Processo = regole per scoprire la verità · Tutti hanno i loro diritti' },
+  f1:       { icon:'📋', title:'1. Denuncia / Notizia di reato', body:'Qualcuno segnala alla polizia o alla Procura che è stato commesso un reato. Può essere una vittima, un testimone o la stessa polizia. Da questo momento inizia la procedura penale.', tech:'🛠️ In classe: Padlet con il caso inventato + testo CAA semplificato', caa:'📋 Qualcuno dice: è successa una cosa brutta · La polizia viene a sapere' },
+  f2:       { icon:'🔍', title:'2. Indagini preliminari', body:'Il Pubblico Ministero (PM) raccoglie prove, ascolta testimoni, chiede perizie. Decide se ci sono elementi per portare qualcuno a processo oppure se archiviare.', tech:'🛠️ In classe: schede-ruolo PM + ricerca del "caso" su Padlet', caa:'🔍 Si cercano le prove · Chi ha fatto cosa? · Perché?' },
+  f3:       { icon:'📁', title:'3. Udienza preliminare', body:'Un giudice speciale (GUP) valuta se le prove sono sufficienti per aprire il dibattimento. Se sì, rinvia a giudizio. Se no, proscioglie l\'imputato.', tech:'🛠️ In classe: assegnazione ruoli + flashcard CAA per Anastasia', caa:'📁 Il giudice decide: si va avanti oppure no?' },
+  f4:       { icon:'🏛️', title:'4. Dibattimento', body:'È il processo vero e proprio. L\'accusa presenta le prove, la difesa replica. I testimoni parlano. Il giudice (o la giuria) ascolta tutto. È la fase più importante: ogni ruolo è necessario.', tech:'🛠️ In classe: aula riarrangiata come tribunale · Anastasia è la testimone · peer tutoring', caa:'🏛️ L\'aula diventa un tribunale! · Tutti hanno un ruolo · Anastasia parla' },
+  f5:       { icon:'⚖️', title:'5. Sentenza', body:'Dopo aver ascoltato tutti, il giudice emette la sentenza: colpevole (con pena) o non colpevole (assolto). La sentenza deve essere motivata per iscritto.', tech:'🛠️ In classe: Google Forms per il voto della giuria · circle time finale', caa:'⚖️ Alla fine si decide: colpevole ✅ oppure innocente ❌' },
+  f6:       { icon:'🔄', title:'6. Eventuale Appello', body:'Chi è stato condannato può fare appello: chiedere a un giudice superiore di riesaminare il caso. Esistono tre gradi: 1° grado (Tribunale), 2° grado (Corte d\'Appello), Cassazione.', tech:'🛠️ In classe: fumetto collettivo NotebookLM con gli avatar della classe', caa:'🔄 Non sei d\'accordo? Puoi chiedere a un altro giudice' },
+
+  'r-giudice':  { icon:'👨‍⚖️', title:'Il Giudice', body:'Dirige il dibattimento, garantisce il rispetto delle regole, ascolta accusa e difesa. Alla fine decide. Il suo ruolo è essere imparziale: non fa il tifo né per l\'accusa né per la difesa.', tech:'', caa:'👨‍⚖️ Il giudice = il capo del processo · Ascolta tutti · Decide' },
+  'r-pm':       { icon:'⚡', title:'Pubblico Ministero (PM)', body:'Rappresenta lo Stato. Ha condotto le indagini e ora in aula sostiene l\'accusa: presenta le prove, fa domande ai testimoni, chiede la condanna.', tech:'', caa:'⚡ PM = dice perché pensa che l\'imputato ha sbagliato' },
+  'r-difesa':   { icon:'🛡️', title:'Avvocato della Difesa', body:'Tutela i diritti dell\'imputato. Cerca di smontare le prove dell\'accusa, presenta prove a favore, fa domande ai testimoni. L\'imputato ha sempre diritto a un difensore.', tech:'', caa:'🛡️ Avvocato difesa = aiuta l\'imputato · Lo protegge' },
+  'r-imputato': { icon:'🧍', title:'L\'Imputato', body:'La persona accusata di aver commesso il reato. Ha il diritto di difendersi, di non rispondere alle domande, di avere un avvocato. È innocente finché non viene dimostrato il contrario (Art. 27).', tech:'', caa:'🧍 Imputato = la persona accusata · Ha diritti · Si può difendere' },
+  'r-testimone':{ icon:'🙋', title:'Il Testimone', body:'Ha assistito all\'evento e racconta quello che ha visto. Deve dire la verità (pena la falsa testimonianza). La sua dichiarazione può cambiare l\'esito del processo.', tech:'🌸 Anastasia interpreta la testimone principale', caa:'🙋 Testimone = ho visto qualcosa · Lo racconto al giudice · Parole vere' },
+  'r-giuria':   { icon:'👥', title:'La Giuria', body:'Gruppo di cittadini comuni che ascolta tutto il processo. Si ritira in camera di consiglio e vota: colpevole o non colpevole. Ogni membro vota in coscienza e motiva la scelta.', tech:'🛠️ In classe: voto con Google Forms semplificato', caa:'👥 Giuria = gruppo che decide insieme · Ognuno vota' },
+
+  'd-art24':  { icon:'🛡️', title:'Art. 24 Costituzione', body:'Tutti possono agire in giudizio per tutelare i propri diritti. La difesa è un diritto inviolabile in ogni stato e grado del procedimento. Nessuno può essere privato del difensore.', tech:'', caa:'🛡️ Ho sempre il diritto di difendermi · Anche io!' },
+  'd-art27':  { icon:'⚖️', title:'Art. 27 Costituzione', body:'L\'imputato non è considerato colpevole fino alla condanna definitiva. Le pene devono tendere alla rieducazione del condannato. Vietata la pena di morte.', tech:'', caa:'⚖️ Prima si dimostra che hai sbagliato · Poi si decide la pena' },
+  'd-art3':   { icon:'🤝', title:'Art. 3 Costituzione', body:'Tutti i cittadini hanno pari dignità sociale e sono uguali davanti alla legge, senza distinzioni di sesso, razza, lingua, religione, opinioni politiche, condizioni personali e sociali.', tech:'🌸 Include Anastasia: stessi diritti, stessa dignità', caa:'🤝 Tutti uguali davanti alla legge · Anche chi è diverso da me' },
+  'd-art111':  { icon:'📜', title:'Art. 111 Costituzione', body:'Il giusto processo: ogni processo si svolge nel contraddittorio tra le parti. Le prove si formano davanti al giudice. L\'accusato ha il diritto di interrogare i testimoni.', tech:'', caa:'📜 Il processo deve essere giusto · Si ascoltano tutti' },
+  'd-l104':   { icon:'🏫', title:'Legge 104/1992', body:'Legge quadro per l\'assistenza, l\'integrazione sociale e i diritti delle persone con disabilità. Garantisce il diritto allo studio, all\'insegnante di sostegno, al PEI personalizzato.', tech:'🌸 La base del PEI di Anastasia', caa:'🏫 La legge dice: Anastasia ha diritto di stare in classe e imparare' },
+
+  'c-accusa':  { icon:'📣', title:'L\'Accusa', body:'È l\'insieme degli argomenti e delle prove che il PM usa per dimostrare la colpevolezza dell\'imputato. L\'accusa deve essere provata: non basta sospettare.', tech:'', caa:'📣 Accusa = "hai fatto questo" · Ma devi dimostrarlo' },
+  'c-prove':   { icon:'🔬', title:'Le Prove', body:'Possono essere documenti, testimonianze, perizie, filmati, impronte digitali. Devono essere acquisite legalmente. Le prove illegali non possono essere usate.', tech:'', caa:'🔬 Prova = mostra cosa è successo davvero · Esempio: foto, video, parole' },
+  'c-verdetto':{ icon:'🗳️', title:'Il Verdetto', body:'La decisione finale: colpevole o non colpevole. Deve essere motivato. Non è una votazione di popolo: si basa sulle prove. Il dubbio va a favore dell\'imputato (in dubio pro reo).', tech:'🛠️ In classe: Google Forms per simulare il voto', caa:'🗳️ Verdetto = la decisione finale · Colpevole ✅ o Innocente ❌' },
+  'c-pena':    { icon:'⛓️', title:'Pena o Assoluzione', body:'Se colpevole: reclusione, multa, servizi sociali. Se innocente: assolto, può uscire libero. La pena deve essere proporzionale al reato e tendere al reinserimento sociale.', tech:'', caa:'⛓️ Se colpevole = paga · Se innocente = è libero' },
+  'c-appello': { icon:'📂', title:'Gradi di giudizio', body:'Il sistema italiano prevede tre gradi: 1° grado (Tribunale), 2° grado (Corte d\'Appello), Cassazione (solo questioni di diritto). Ogni grado può ribaltare la sentenza precedente.', tech:'', caa:'📂 Non sei d\'accordo? Puoi fare appello = chiedere un nuovo giudice' },
+
+  't-avatar':   { icon:'🎭', title:'Avatar Creator', body:'Ogni studente crea il proprio personaggio digitale. L\'avatar rappresenta il ruolo assunto nel processo ed è usato nelle vignette del fumetto finale. Anastasia crea il suo avatar in Fase 0 con il compagno tutor.', tech:'🔗 Strumenti: Avatar Maker (avatarmaker.com) · Canva Avatars · Bitmoji', caa:'🎭 Il mio avatar = sono io nel fumetto! · Lo creo io' },
+  't-padlet':   { icon:'📌', title:'Padlet', body:'Repository digitale inclusivo usato nella Fase 1 per presentare il caso alla classe. Contiene testo semplificato, immagini e pittogrammi CAA in un\'unica bacheca condivisibile da qualsiasi dispositivo.', tech:'🔗 padlet.com — gratuito per uso scolastico', caa:'📌 Padlet = lavagna digitale con immagini · Lo vedo sul tablet' },
+  't-flashcard':{ icon:'🃏', title:'Flashcard CAA', body:'Carte con immagine + nome del ruolo. Anastasia le usa nella Fase 1 per abbinare nome e personaggio, e nella Fase 2 per orientarsi nella sequenza del processo. Strumento compensativo indicato dal MIUR.', tech:'🔗 Algor Education (algoreducation.com) — mappe + flashcard per BES/DSA', caa:'🃏 Flashcard = vedo l\'immagine → so chi è · Facile da ricordare' },
+  't-gform':    { icon:'📝', title:'Google Forms', body:'Usato dalla giuria per votare il verdetto nella Fase 4. Anastasia usa una versione semplificata a 2 domande con pittogrammi CAA. I risultati vengono proiettati in tempo reale.', tech:'🔗 forms.google.com — gratuito con account Google', caa:'📝 Google Forms = scrivo la mia risposta · Clicco sul tablet' },
+  't-notebook': { icon:'🤖', title:'NotebookLM', body:'Strumento AI di Google per organizzare contenuti in forma narrativa. Usato nella Fase 5 per realizzare il fumetto collettivo: gli avatar di ogni studente diventano i personaggi delle vignette del processo.', tech:'🔗 notebooklm.google.com — gratuito con account Google', caa:'🤖 NotebookLM = fa il fumetto con i nostri personaggi · Siamo tutti lì!' },
+
+  ana: { icon:'🌸', title:'Anastasia – Percorso personalizzato', body:'Anastasia interpreta la testimone principale. Usa le flashcard CAA per riconoscere i ruoli, crea il suo avatar in Fase 0, e cura la scena della sua testimonianza nel fumetto finale. Senza di lei il processo non va avanti.', tech:'🌸 Obiettivi PEI: comunicazione orale (B) · autonomia (C) · autoefficacia · relazione (A)', caa:'🌸 Io sono Anastasia · Sono la testimone · Il processo ha bisogno di me · Io ce la faccio! ⭐' },
+};
+
+// ════════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════════
+const mapG = document.getElementById('mapG');
+const W = 1100, H = 980;
+
+// Viewport / pan-zoom
+let vx = 0, vy = 0, scale = 1;
+let dragging = false, lastX = 0, lastY = 0;
+
+function applyTransform() {
+  mapG.setAttribute('transform', `translate(${vx},${vy}) scale(${scale})`);
+  document.getElementById('zoomInfo').textContent = `Zoom: ${Math.round(scale*100)}%`;
+}
+
+function posNode(id) {
+  const n = NODES.find(n => n.id === id);
+  return n ? { x: n.x + n.w/2, y: n.y + n.h/2 } : null;
+}
+
+function renderEdges() {
+  const edgeG = document.createElementNS('http://www.w3.org/2000/svg','g');
+  edgeG.id = 'edgeLayer';
+
+  EDGES.forEach(e => {
+    const a = posNode(e.from), b = posNode(e.to);
+    if (!a || !b) return;
+
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const len = Math.sqrt(dx*dx+dy*dy);
+    const ux = dx/len, uy = dy/len;
+    const na = NODES.find(n=>n.id===e.from);
+    const nb = NODES.find(n=>n.id===e.to);
+    const pad = 6;
+
+    const sx = a.x + ux*(na.w/2+pad);
+    const sy = a.y + uy*(na.h/2+pad);
+    const ex = b.x - ux*(nb.w/2+pad+8);
+    const ey = b.y - uy*(nb.h/2+pad+8);
+
+    // curve
+    const mx = (sx+ex)/2, my = (sy+ey)/2;
+    const cx = mx + uy * 20, cy = my - ux * 20;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d', `M${sx},${sy} Q${cx},${cy} ${ex},${ey}`);
+    path.setAttribute('stroke', e.color || '#94a3b8');
+    path.setAttribute('stroke-width', '1.8');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke-dasharray', '5,3');
+    path.setAttribute('opacity', '0.55');
+    path.setAttribute('marker-end', `url(#${e.marker || 'arr'})`);
+    edgeG.appendChild(path);
+
+    // label
+    if (e.label) {
+      const tx = (sx + 2*cx + ex)/4, ty = (sy + 2*cy + ey)/4;
+      const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+      const tw = e.label.length * 5 + 8;
+      rect.setAttribute('x', tx - tw/2); rect.setAttribute('y', ty - 8);
+      rect.setAttribute('width', tw); rect.setAttribute('height', 14);
+      rect.setAttribute('rx', 4); rect.setAttribute('fill', 'white');
+      rect.setAttribute('opacity', '0.85');
+      edgeG.appendChild(rect);
+
+      const txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+      txt.setAttribute('x', tx); txt.setAttribute('y', ty);
+      txt.setAttribute('class','edge-label');
+      txt.textContent = e.label;
+      edgeG.appendChild(txt);
+    }
+  });
+  mapG.appendChild(edgeG);
+}
+
+function renderNodes() {
+  const nodeG = document.createElementNS('http://www.w3.org/2000/svg','g');
+
+  NODES.forEach(n => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('class','node-group');
+    g.setAttribute('id','ng-'+n.id);
+    g.setAttribute('transform',`translate(${n.x},${n.y})`);
+    g.style.cursor = 'pointer';
+
+    // shadow rect
+    const sh = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    sh.setAttribute('x',3); sh.setAttribute('y',4);
+    sh.setAttribute('width',n.w); sh.setAttribute('height',n.h);
+    sh.setAttribute('rx',12); sh.setAttribute('ry',12);
+    sh.setAttribute('fill','rgba(0,0,0,0.12)');
+    sh.setAttribute('filter','blur(4px)');
+    g.appendChild(sh);
+
+    // main rect
+    const r = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    r.setAttribute('class','node-rect');
+    r.setAttribute('width',n.w); r.setAttribute('height',n.h);
+    r.setAttribute('rx',12); r.setAttribute('ry',12);
+    r.setAttribute('fill', n.color);
+    g.appendChild(r);
+
+    // icon
+    const ic = document.createElementNS('http://www.w3.org/2000/svg','text');
+    ic.setAttribute('x', 22); ic.setAttribute('y', n.h/2 + (n.sub ? -6 : 0));
+    ic.setAttribute('class','node-icon-text');
+    ic.setAttribute('font-size', n.id === 'root' || n.id === 'ana' ? '22' : '17');
+    ic.setAttribute('dominant-baseline','central');
+    ic.textContent = n.icon;
+    g.appendChild(ic);
+
+    // label
+    const tx = document.createElementNS('http://www.w3.org/2000/svg','text');
+    tx.setAttribute('x', n.w/2 + 8); tx.setAttribute('y', n.sub ? n.h/2 - 6 : n.h/2);
+    tx.setAttribute('class','node-text');
+    tx.setAttribute('font-size', n.id === 'root' || n.id === 'ana' ? '13' : '11');
+    tx.setAttribute('dominant-baseline','central');
+    tx.textContent = n.label;
+    g.appendChild(tx);
+
+    // sub
+    if (n.sub) {
+      const ts = document.createElementNS('http://www.w3.org/2000/svg','text');
+      ts.setAttribute('x', n.w/2 + 8); ts.setAttribute('y', n.h/2 + 10);
+      ts.setAttribute('class','node-text');
+      ts.setAttribute('font-size','9');
+      ts.setAttribute('dominant-baseline','central');
+      ts.setAttribute('opacity','0.75');
+      ts.textContent = n.sub;
+      g.appendChild(ts);
+    }
+
+    g.addEventListener('click', () => showDetail(n.id));
+    nodeG.appendChild(g);
+  });
+  mapG.appendChild(nodeG);
+}
+
+// ════════════════════════════════════════════════
+// DETAIL
+// ════════════════════════════════════════════════
+let currentNode = null;
+
+function showDetail(id) {
+  const d = DETAILS[id];
+  if (!d) return;
+
+  if (currentNode) document.getElementById('ng-'+currentNode)?.classList.remove('active');
+  currentNode = id;
+  document.getElementById('ng-'+id)?.classList.add('active');
+
+  document.getElementById('dIcon').textContent = d.icon;
+  document.getElementById('dTitle').textContent = d.title;
+  document.getElementById('dBody').textContent  = d.body;
+
+  const dTech = document.getElementById('dTech');
+  dTech.textContent = d.tech || '';
+  dTech.style.display = d.tech ? 'block' : 'none';
+
+  document.getElementById('dCaa').textContent = d.caa ? '🌸 ' + d.caa : '';
+
+  document.getElementById('detailPanel').classList.add('show');
+
+  if (window.speechSynthesis && document.body.classList.contains('ana')) {
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(d.title + '. ' + d.body);
+    utt.lang = 'it-IT'; utt.rate = 0.88;
+    window.speechSynthesis.speak(utt);
+  }
+}
+
+function closeDetail() {
+  document.getElementById('detailPanel').classList.remove('show');
+  if (currentNode) document.getElementById('ng-'+currentNode)?.classList.remove('active');
+  currentNode = null;
+  window.speechSynthesis?.cancel();
+}
+
+// ════════════════════════════════════════════════
+// ANASTASIA MODE
+// ════════════════════════════════════════════════
+let anaOn = false;
+function toggleAna() {
+  anaOn = !anaOn;
+  document.body.classList.toggle('ana', anaOn);
+  const btn = document.getElementById('btnAna');
+  btn.textContent = anaOn ? '✅ Modalità Anastasia ON' : '🌸 Modalità Anastasia';
+  btn.className = anaOn ? 'btn active-btn' : 'btn pink';
+}
+
+function readAll() {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const t = "Mappa concettuale: Come funziona un processo penale. Il processo penale ha sei fasi: prima la denuncia, poi le indagini, poi l'udienza preliminare, poi il dibattimento, poi la sentenza, e infine il possibile appello. I ruoli principali sono il giudice, il pubblico ministero, l'avvocato della difesa, l'imputato, il testimone e la giuria. I diritti fondamentali sono l'articolo 24, il diritto alla difesa, l'articolo 27, la presunzione di innocenza, e l'articolo 3, l'uguaglianza. Le tecnologie usate in classe sono: l'avatar creator per creare i personaggi, Padlet per il caso, le flashcard CAA per i ruoli, Google Forms per il voto della giuria, e NotebookLM per il fumetto finale. Anastasia è la testimone principale: senza di lei il processo non può andare avanti.";
+  const utt = new SpeechSynthesisUtterance(t);
+  utt.lang = 'it-IT'; utt.rate = 0.85;
+  window.speechSynthesis.speak(utt);
+}
+
+// ════════════════════════════════════════════════
+// PAN & ZOOM
+// ════════════════════════════════════════════════
+function zoomIn()  { scale = Math.min(scale * 1.2, 3); applyTransform(); }
+function zoomOut() { scale = Math.max(scale / 1.2, 0.3); applyTransform(); }
+function resetZoom() {
+  scale = 1; vx = 0; vy = 0; applyTransform();
+  closeDetail();
+}
+
+const wrap = document.getElementById('svgWrap');
+
+wrap.addEventListener('mousedown', e => {
+  if (e.target.closest('.node-group')) return;
+  dragging = true; lastX = e.clientX; lastY = e.clientY;
+});
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  vx += e.clientX - lastX; vy += e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  applyTransform();
+});
+window.addEventListener('mouseup', () => dragging = false);
+
+wrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  scale = Math.min(Math.max(scale * factor, 0.3), 3);
+  applyTransform();
+}, { passive: false });
+
+// Touch
+let lastDist = 0;
+wrap.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) {
+    lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+  } else if (e.touches.length === 2) {
+    lastDist = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
+  }
+});
+wrap.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (e.touches.length === 1) {
+    vx += e.touches[0].clientX - lastX; vy += e.touches[0].clientY - lastY;
+    lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+    applyTransform();
+  } else if (e.touches.length === 2) {
+    const d = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
+    scale = Math.min(Math.max(scale * (d / lastDist), 0.3), 3);
+    lastDist = d;
+    applyTransform();
+  }
+}, { passive: false });
+
+// ════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════
+renderEdges();
+renderNodes();
+applyTransform();
+
+// fit on load
+const svgEl = document.getElementById('mapSvg');
+setTimeout(() => {
+  const sw = svgEl.clientWidth, sh = svgEl.clientHeight;
+  scale = Math.min(sw / (W + 60), sh / (H + 60));
+  vx = (sw - W * scale) / 2;
+  vy = 20;
+  applyTransform();
+}, 100);
+
+// hint fade
+setTimeout(() => document.getElementById('hint').classList.add('fade'), 3500);
+</script>
+</body>
+</html>

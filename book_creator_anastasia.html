@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Il Libro di Me – Anastasia</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --pink:    #f472b6;
+  --pink2:   #fbcfe8;
+  --purple:  #a855f7;
+  --yellow:  #fbbf24;
+  --teal:    #2dd4bf;
+  --orange:  #fb923c;
+  --green:   #4ade80;
+  --blue:    #60a5fa;
+  --white:   #ffffff;
+  --ink:     #1e1b2e;
+  --muted:   #6b6b8a;
+  --bg:      #fdf4ff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  font-family: 'Nunito', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── COPERTINA ── */
+.cover {
+  width: 100%;
+  min-height: 100vh;
+  background: linear-gradient(160deg, #fdf4ff 0%, #fce7ff 40%, #e0d7ff 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(244,114,182,0.15) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(168,85,247,0.12) 0%, transparent 40%),
+    radial-gradient(circle at 50% 50%, rgba(251,191,36,0.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  font-size: 1.2rem;
+  animation: twinkle 3s ease-in-out infinite;
+  opacity: 0.6;
+}
+
+@keyframes twinkle {
+  0%,100% { transform: scale(1) rotate(0deg); opacity: 0.4; }
+  50% { transform: scale(1.3) rotate(15deg); opacity: 0.9; }
+}
+
+.cover-book {
+  background: white;
+  border-radius: 24px;
+  padding: 40px 36px 36px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  box-shadow:
+    0 30px 80px rgba(168,85,247,0.2),
+    0 8px 24px rgba(0,0,0,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.9);
+  border: 3px solid rgba(244,114,182,0.3);
+  position: relative;
+  z-index: 2;
+}
+
+.cover-book::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 10px;
+  bottom: 10px;
+  width: 8px;
+  background: linear-gradient(180deg, var(--pink), var(--purple));
+  border-radius: 4px 0 0 4px;
+}
+
+.avatar-big {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fce7ff, #e0d7ff);
+  border: 4px solid var(--pink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.5rem;
+  margin: 0 auto 20px;
+  box-shadow: 0 8px 24px rgba(244,114,182,0.3);
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.cover-title {
+  font-family: 'Baloo 2', cursive;
+  font-size: 2.2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+
+.cover-subtitle {
+  font-size: 1.1rem;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+.cover-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, var(--pink2), #ede9fe);
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--purple);
+  margin-bottom: 28px;
+}
+
+.btn-start {
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 14px 36px;
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(244,114,182,0.4);
+  transition: transform 0.2s, box-shadow 0.2s;
+  letter-spacing: 0.02em;
+}
+
+.btn-start:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(244,114,182,0.5);
+}
+
+.book-note {
+  margin-top: 20px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ── BOOK VIEWER ── */
+.book-viewer {
+  display: none;
+  min-height: 100vh;
+  background: #1e1b2e;
+  flex-direction: column;
+}
+
+.book-viewer.show { display: flex; }
+
+/* Top bar */
+.book-bar {
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.book-bar .title {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.page-indicator {
+  background: rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.6);
+}
+
+.btn-back {
+  background: none;
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.6);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  transition: all 0.15s;
+}
+
+.btn-back:hover { border-color: var(--pink); color: var(--pink); }
+
+/* Page area */
+.page-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Page card */
+.page-card {
+  width: min(600px, 100%);
+  min-height: 460px;
+  border-radius: 24px;
+  padding: 36px;
+  position: relative;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+  display: none;
+  animation: pageIn 0.35s ease;
+  overflow: hidden;
+}
+
+.page-card.show { display: flex; flex-direction: column; }
+
+@keyframes pageIn {
+  from { transform: translateX(30px); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+/* Decorative corner dots */
+.page-card::after {
+  content: '';
+  position: absolute;
+  top: 16px; right: 16px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+}
+
+.page-number-badge {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.page-icon {
+  font-size: 3rem;
+  margin-bottom: 16px;
+  display: block;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+}
+
+.page-heading {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: white;
+  margin-bottom: 6px;
+  line-height: 1.2;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.page-question {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.6);
+  font-weight: 600;
+  margin-bottom: 20px;
+  font-style: italic;
+}
+
+/* CONTENT TYPES */
+.bubbles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.bubble {
+  background: rgba(255,255,255,0.18);
+  border: 2px solid rgba(255,255,255,0.25);
+  border-radius: 24px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  backdrop-filter: blur(4px);
+  transition: transform 0.15s;
+}
+
+.bubble:hover { transform: scale(1.05); }
+.bubble .em { font-size: 1.1rem; }
+
+.text-block {
+  background: rgba(255,255,255,0.12);
+  border-radius: 16px;
+  padding: 18px 20px;
+  font-size: 1rem;
+  color: white;
+  line-height: 1.7;
+  font-weight: 600;
+  border-left: 4px solid rgba(255,255,255,0.4);
+  flex: 1;
+}
+
+.text-block em {
+  font-style: normal;
+  font-size: 1.3rem;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.row-items {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  flex: 1;
+}
+
+.row-item {
+  background: rgba(255,255,255,0.12);
+  border-radius: 14px;
+  padding: 14px;
+  text-align: center;
+  border: 1.5px solid rgba(255,255,255,0.15);
+}
+
+.row-item .ri-icon { font-size: 1.8rem; display: block; margin-bottom: 6px; }
+.row-item .ri-label { font-size: 0.82rem; font-weight: 700; color: rgba(255,255,255,0.85); line-height: 1.4; }
+
+.stars-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.star-btn {
+  font-size: 1.4rem;
+  cursor: pointer;
+  transition: transform 0.15s;
+  filter: grayscale(0.5);
+}
+.star-btn.lit { filter: none; transform: scale(1.2); }
+.star-btn:hover { transform: scale(1.3); }
+
+.big-word {
+  font-family: 'Baloo 2', cursive;
+  font-size: 3.5rem;
+  font-weight: 900;
+  color: white;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  line-height: 1;
+  margin: 12px 0;
+  text-align: center;
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+  border: 1.5px solid rgba(255,255,255,0.1);
+}
+
+.check-item:hover { background: rgba(255,255,255,0.16); }
+.check-item.checked { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.35); }
+
+.check-box {
+  width: 26px; height: 26px;
+  border-radius: 8px;
+  border: 2.5px solid rgba(255,255,255,0.5);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.check-item.checked .check-box {
+  background: rgba(255,255,255,0.9);
+  border-color: white;
+  color: var(--ink);
+}
+
+.check-label { font-size: 0.9rem; font-weight: 700; color: white; }
+
+/* COLORS PER PAGE */
+.pg-pink    { background: linear-gradient(160deg, #f472b6, #e879f9); }
+.pg-purple  { background: linear-gradient(160deg, #a855f7, #6366f1); }
+.pg-teal    { background: linear-gradient(160deg, #2dd4bf, #0ea5e9); }
+.pg-orange  { background: linear-gradient(160deg, #fb923c, #f59e0b); }
+.pg-green   { background: linear-gradient(160deg, #4ade80, #2dd4bf); }
+.pg-blue    { background: linear-gradient(160deg, #60a5fa, #818cf8); }
+.pg-rose    { background: linear-gradient(160deg, #fb7185, #f472b6); }
+.pg-gold    { background: linear-gradient(160deg, #fbbf24, #f59e0b); }
+.pg-end     { background: linear-gradient(160deg, #a855f7, #f472b6); }
+
+/* Navigation */
+.nav-bar {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.nav-btn {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  border: 2px solid rgba(255,255,255,0.15);
+  color: white;
+  font-size: 1.3rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.nav-btn:hover { background: rgba(244,114,182,0.3); border-color: var(--pink); }
+.nav-btn:disabled { opacity: 0.25; cursor: default; }
+
+.dots-nav { display: flex; gap: 8px; }
+.dnav {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  cursor: pointer; transition: all 0.2s;
+}
+.dnav.active { background: var(--pink); transform: scale(1.3); }
+.dnav.done   { background: rgba(255,255,255,0.5); }
+
+/* Confetti finale */
+.confetti-wrap {
+  position: absolute; inset: 0;
+  pointer-events: none; overflow: hidden;
+}
+.conf {
+  position: absolute;
+  width: 10px; height: 10px;
+  border-radius: 2px;
+  animation: fall linear forwards;
+  opacity: 0;
+}
+@keyframes fall {
+  0%   { transform: translateY(-20px) rotate(0deg);   opacity: 1; }
+  100% { transform: translateY(500px) rotate(720deg); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ COPERTINA ══════════ -->
+<div class="cover" id="cover">
+  <div class="stars" id="starsContainer"></div>
+
+  <div class="cover-book">
+    <div class="avatar-big">🌸</div>
+    <div class="cover-title">Il Libro di Me</div>
+    <div class="cover-subtitle">Chi sono, cosa amo, cosa so fare</div>
+    <div class="cover-tag">✨ Scritto da Anastasia</div>
+    <button class="btn-start" onclick="startBook()">📖 Apri il libro</button>
+    <div class="book-note">
+      Creato con <strong>Book Creator</strong> · Progetto "Io ce la faccio"<br>
+      TFA Sostegno · A.A. 2024/2025 · Docente Rao Salvatore
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ LIBRO ══════════ -->
+<div class="book-viewer" id="bookViewer">
+  <div class="book-bar">
+    <button class="btn-back" onclick="goBack()">← Copertina</button>
+    <div class="title">📖 Il Libro di Me</div>
+    <div class="page-indicator" id="pageIndicator">Pagina 1 di 9</div>
+  </div>
+
+  <div class="page-area" id="pageArea">
+
+    <!-- PAGINA 1 – Chi sono -->
+    <div class="page-card pg-pink show" id="pg1">
+      <div class="page-number-badge">Pagina 1</div>
+      <span class="page-icon">🌸</span>
+      <div class="page-heading">Mi chiamo Anastasia</div>
+      <div class="page-question">Chi sei tu?</div>
+      <div class="text-block">
+        <em>👋</em>
+        Ciao! Mi chiamo <strong>Anastasia</strong>.<br>
+        Ho <strong>15 anni</strong>.<br>
+        Vado in seconda superiore.<br>
+        Sono allegra e mi piace stare con gli altri! 🌟
+      </div>
+    </div>
+
+    <!-- PAGINA 2 – Mi piace -->
+    <div class="page-card pg-orange" id="pg2">
+      <div class="page-number-badge">Pagina 2</div>
+      <span class="page-icon">❤️</span>
+      <div class="page-heading">Le cose che amo</div>
+      <div class="page-question">Cosa ti piace tanto?</div>
+      <div class="bubbles">
+        <div class="bubble"><span class="em">🎵</span> Musica</div>
+        <div class="bubble"><span class="em">🐕</span> I cani</div>
+        <div class="bubble"><span class="em">🍕</span> La pizza</div>
+        <div class="bubble"><span class="em">🌺</span> I fiori</div>
+        <div class="bubble"><span class="em">📚</span> Leggere</div>
+        <div class="bubble"><span class="em">🎨</span> Disegnare</div>
+        <div class="bubble"><span class="em">🌈</span> I colori</div>
+        <div class="bubble"><span class="em">👨‍👩‍👦</span> La mia famiglia</div>
+      </div>
+    </div>
+
+    <!-- PAGINA 3 – La scuola -->
+    <div class="page-card pg-teal" id="pg3">
+      <div class="page-number-badge">Pagina 3</div>
+      <span class="page-icon">🏫</span>
+      <div class="page-heading">La mia scuola</div>
+      <div class="page-question">Come va a scuola?</div>
+      <div class="checklist">
+        <div class="check-item checked" onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <div class="check-label">🗓️ So usare la mia agenda visiva</div>
+        </div>
+        <div class="check-item checked" onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <div class="check-label">🎒 Preparo il mio zaino da sola</div>
+        </div>
+        <div class="check-item checked" onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <div class="check-label">🙋 Chiedo aiuto quando ho bisogno</div>
+        </div>
+        <div class="check-item checked" onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <div class="check-label">👫 Mi piace lavorare in gruppo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGINA 4 – Materie preferite -->
+    <div class="page-card pg-purple" id="pg4">
+      <div class="page-number-badge">Pagina 4</div>
+      <span class="page-icon">📝</span>
+      <div class="page-heading">Le mie materie</div>
+      <div class="page-question">Quali materie ti piacciono?</div>
+      <div class="row-items">
+        <div class="row-item">
+          <span class="ri-icon">🇬🇧</span>
+          <div class="ri-label">Inglese<br>⭐⭐⭐</div>
+        </div>
+        <div class="row-item">
+          <span class="ri-icon">🇪🇸</span>
+          <div class="ri-label">Spagnolo<br>⭐⭐⭐</div>
+        </div>
+        <div class="row-item">
+          <span class="ri-icon">🎨</span>
+          <div class="ri-label">Arte<br>⭐⭐⭐</div>
+        </div>
+        <div class="row-item">
+          <span class="ri-icon">📖</span>
+          <div class="ri-label">Italiano<br>⭐⭐</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGINA 5 – La mia famiglia -->
+    <div class="page-card pg-rose" id="pg5">
+      <div class="page-number-badge">Pagina 5</div>
+      <span class="page-icon">👨‍👩‍👦</span>
+      <div class="page-heading">La mia famiglia</div>
+      <div class="page-question">Con chi vivi?</div>
+      <div class="row-items">
+        <div class="row-item">
+          <span class="ri-icon">👨</span>
+          <div class="ri-label">Il mio papà<br>Mi vuole bene 💙</div>
+        </div>
+        <div class="row-item">
+          <span class="ri-icon">👩</span>
+          <div class="ri-label">La mia mamma<br>Mi aiuta sempre 💗</div>
+        </div>
+        <div class="row-item" style="grid-column: 1 / -1;">
+          <span class="ri-icon">👦</span>
+          <div class="ri-label">Il mio fratello<br>Il mio migliore amico 🌟</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGINA 6 – I miei obiettivi -->
+    <div class="page-card pg-blue" id="pg6">
+      <div class="page-number-badge">Pagina 6</div>
+      <span class="page-icon">🎯</span>
+      <div class="page-heading">I miei obiettivi</div>
+      <div class="page-question">Cosa vuoi imparare?</div>
+      <div class="checklist">
+        <div class="check-item checked" onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <div class="check-label">🚌 Prendere l'autobus da sola</div>
+        </div>
+        <div class="check-item checked" onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <div class="check-label">💬 Parlare in inglese con qualcuno</div>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-label">🛒 Fare la spesa da sola</div>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-label">💻 Usare il computer meglio</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGINA 7 – Come mi sento -->
+    <div class="page-card pg-gold" id="pg7">
+      <div class="page-number-badge">Pagina 7</div>
+      <span class="page-icon">😊</span>
+      <div class="page-heading">Come mi sento oggi</div>
+      <div class="page-question">Metti le stelle su come ti senti!</div>
+      <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 16px;">
+        <div>
+          <div style="color:white;font-size:0.9rem;font-weight:700;margin-bottom:6px;">😊 A scuola mi sento...</div>
+          <div class="stars-row" id="stars1">
+            <span class="star-btn lit" onclick="rateStar(1,1)">⭐</span>
+            <span class="star-btn lit" onclick="rateStar(1,2)">⭐</span>
+            <span class="star-btn lit" onclick="rateStar(1,3)">⭐</span>
+            <span class="star-btn"    onclick="rateStar(1,4)">⭐</span>
+            <span class="star-btn"    onclick="rateStar(1,5)">⭐</span>
+          </div>
+        </div>
+        <div>
+          <div style="color:white;font-size:0.9rem;font-weight:700;margin-bottom:6px;">👫 Con i miei compagni mi sento...</div>
+          <div class="stars-row" id="stars2">
+            <span class="star-btn lit" onclick="rateStar(2,1)">⭐</span>
+            <span class="star-btn lit" onclick="rateStar(2,2)">⭐</span>
+            <span class="star-btn lit" onclick="rateStar(2,3)">⭐</span>
+            <span class="star-btn lit" onclick="rateStar(2,4)">⭐</span>
+            <span class="star-btn"    onclick="rateStar(2,5)">⭐</span>
+          </div>
+        </div>
+        <div>
+          <div style="color:white;font-size:0.9rem;font-weight:700;margin-bottom:6px;">💪 Ce la faccio...</div>
+          <div class="stars-row" id="stars3">
+            <span class="star-btn lit" onclick="rateStar(3,1)">⭐</span>
+            <span class="star-btn lit" onclick="rateStar(3,2)">⭐</span>
+            <span class="star-btn lit" onclick="rateStar(3,3)">⭐</span>
+            <span class="star-btn lit" onclick="rateStar(3,4)">⭐</span>
+            <span class="star-btn lit" onclick="rateStar(3,5)">⭐</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGINA 8 – Una cosa che so fare bene -->
+    <div class="page-card pg-green" id="pg8">
+      <div class="page-number-badge">Pagina 8</div>
+      <span class="page-icon">💪</span>
+      <div class="page-heading">Una cosa che so fare bene</div>
+      <div class="page-question">Qual è la tua super abilità?</div>
+      <div style="text-align:center; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;">
+        <div class="big-word">ESSERE AMICA</div>
+        <div class="text-block" style="text-align:center; border-left:none; border-top: 4px solid rgba(255,255,255,0.4);">
+          So ascoltare gli altri 👂<br>
+          So aiutare i miei compagni 🤝<br>
+          So essere gentile con tutti 🌸
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGINA FINALE -->
+    <div class="page-card pg-end" id="pg9">
+      <div class="page-number-badge">Fine ✨</div>
+      <div class="confetti-wrap" id="confettiWrap"></div>
+      <div style="text-align:center; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px;">
+        <div style="font-size:4rem;">🌸</div>
+        <div class="big-word" style="font-size:2.8rem;">Io ce la faccio!</div>
+        <div class="text-block" style="text-align:center; border-left:none; border-top:4px solid rgba(255,255,255,0.4); max-width:360px;">
+          Questo è il mio libro.<br>
+          L'ho fatto <strong>io</strong>! ⭐<br><br>
+          Grazie per averlo letto 💗
+        </div>
+        <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);line-height:1.6;">
+          Creato con Book Creator · Progetto "Io ce la faccio"<br>
+          TFA Sostegno A.A. 2024/2025 · Docente Rao Salvatore
+        </div>
+      </div>
+    </div>
+
+  </div><!-- page-area -->
+
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>←</button>
+    <div class="dots-nav" id="dotsNav"></div>
+    <button class="nav-btn" id="nextBtn" onclick="navigate(1)">→</button>
+  </div>
+</div>
+
+<script>
+const TOTAL = 9;
+let current = 1;
+
+// ── STARS BG ──
+const sc = document.getElementById('starsContainer');
+const starsData = ['⭐','✨','🌟','💫'];
+for(let i=0;i<18;i++){
+  const s = document.createElement('div');
+  s.className = 'star';
+  s.textContent = starsData[i%4];
+  s.style.left = Math.random()*100+'%';
+  s.style.top  = Math.random()*100+'%';
+  s.style.animationDelay = (Math.random()*3)+'s';
+  s.style.animationDuration = (2+Math.random()*2)+'s';
+  s.style.fontSize = (0.8+Math.random()*0.8)+'rem';
+  sc.appendChild(s);
+}
+
+// ── DOTS ──
+function buildDots(){
+  const c = document.getElementById('dotsNav');
+  c.innerHTML='';
+  for(let i=1;i<=TOTAL;i++){
+    const d = document.createElement('div');
+    d.className='dnav'+(i===current?' active':i<current?' done':'');
+    d.onclick=()=>goTo(i);
+    c.appendChild(d);
+  }
+}
+
+function goTo(n){
+  document.getElementById('pg'+current)?.classList.remove('show');
+  current = Math.max(1,Math.min(TOTAL,n));
+  const pg = document.getElementById('pg'+current);
+  if(pg){ pg.classList.add('show'); pg.style.animation='none'; void pg.offsetWidth; pg.style.animation=''; }
+  document.getElementById('prevBtn').disabled = current===1;
+  document.getElementById('nextBtn').disabled = current===TOTAL;
+  document.getElementById('pageIndicator').textContent = `Pagina ${current} di ${TOTAL}`;
+  buildDots();
+  if(current===TOTAL) launchConfetti();
+}
+
+function navigate(dir){ goTo(current+dir); }
+
+function startBook(){
+  document.getElementById('cover').style.display='none';
+  document.getElementById('bookViewer').classList.add('show');
+  buildDots();
+}
+
+function goBack(){
+  document.getElementById('cover').style.display='flex';
+  document.getElementById('bookViewer').classList.remove('show');
+}
+
+// ── INTERACTIVITY ──
+function toggleCheck(el){
+  el.classList.toggle('checked');
+  const box = el.querySelector('.check-box');
+  box.textContent = el.classList.contains('checked') ? '✓' : '';
+}
+
+function rateStar(group, val){
+  const row = document.getElementById('stars'+group);
+  row.querySelectorAll('.star-btn').forEach((s,i)=>{
+    s.classList.toggle('lit', i<val);
+  });
+}
+
+// ── CONFETTI ──
+function launchConfetti(){
+  const wrap = document.getElementById('confettiWrap');
+  wrap.innerHTML='';
+  const colors=['#f472b6','#a855f7','#fbbf24','#4ade80','#60a5fa','#fb923c'];
+  for(let i=0;i<40;i++){
+    const c=document.createElement('div');
+    c.className='conf';
+    c.style.left=Math.random()*100+'%';
+    c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(1+Math.random()*1.5)+'s';
+    c.style.animationDelay=(Math.random()*0.8)+'s';
+    c.style.borderRadius=Math.random()>0.5?'50%':'2px';
+    wrap.appendChild(c);
+  }
+}
+
+// ── KEYBOARD ──
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('cover').style.display!=='none') return;
+  if(e.key==='ArrowRight') navigate(1);
+  if(e.key==='ArrowLeft')  navigate(-1);
+});
+</script>
+</body>
+</html>
